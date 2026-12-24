@@ -16,6 +16,7 @@ button.act{width:100%;padding:16px;font-size:19px;font-weight:800;border:0;borde
 table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}td,th{border:1px solid #cbd5e1;padding:7px}
 .score{font-size:52px;font-weight:900;color:#0b6fd6;text-align:center}.wrong{border-left:6px solid #dc2626;background:#fff7f7;padding:14px;border-radius:10px;margin:12px 0;line-height:1.55}.ok{color:#15803d;font-weight:800}.bad{color:#dc2626;font-weight:800}
 :focus-visible{outline:3px solid #f59e0b;outline-offset:2px}@media(max-width:600px){.tf{flex-direction:column;align-items:stretch}.tf div{display:flex;gap:8px}.tf button{flex:1}}
+.code-block{display:block;background:#f4f7fb;border:1px solid #c9d4e0;border-left:4px solid #0b5394;border-radius:8px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;line-height:1.6;text-align:left;max-width:100%;box-sizing:border-box;font-family:Consolas,"Courier New",ui-monospace,monospace;font-size:.94em}
 </style></head><body><div class="wrap">
 <header><h1>Ôn tập Tin học 11 – Học kỳ 1</h1><p class="sub">Bản v2 · Ngân hàng 407 câu Bài 1–16 · Trường THPT Giá Rai</p>
 <button class="choice" onclick="fs()">⛶ Toàn màn hình</button></header>
@@ -6920,10 +6921,10 @@ function render(){
  const q=qs[cur];$('#prog').textContent=`Câu ${cur+1}/${qs.length} · Bài ${q.bai}${q.level?' · '+q.level:''}`;
  $('#bar').style.width=(qs.filter((_,i)=>answered(i)).length/qs.length*100)+'%';
  $('#nav').innerHTML=qs.map((_,i)=>`<button class="${answered(i)?'done':''} ${i===cur?'cur':''}" onclick="cur=${i};render()">${i+1}</button>`).join('');
- let h=`<p class="q">Câu ${cur+1}. ${esc(q.stem)}</p>`;
+ let h=`<p class="q">Câu ${cur+1}. ${fmtCode(q.stem)}</p>`;
  if(q.table)h+=tbl(q.table);
- if(q.phan===1)h+=q.show.map((o,i)=>`<button class="opt ${ans[cur].v===o.k?'sel':''}" onclick="ans[cur].v='${o.k}';render()"><b>${'ABCD'[i]}.</b> ${esc(o.t)}</button>`).join('');
- else h+='ABCD'.split('').map((k,i)=>`<div class="tf"><p><b>${'abcd'[i]})</b> ${esc(q.opts[k])}</p><div><button class="${ans[cur][k]===true?'sel':''}" onclick="ans[cur]['${k}']=true;render()">Đúng</button><button class="${ans[cur][k]===false?'sel':''}" onclick="ans[cur]['${k}']=false;render()">Sai</button></div></div>`).join('');
+ if(q.phan===1)h+=q.show.map((o,i)=>`<button class="opt ${ans[cur].v===o.k?'sel':''}" onclick="ans[cur].v='${o.k}';render()"><b>${'ABCD'[i]}.</b> ${fmtCode(o.t)}</button>`).join('');
+ else h+='ABCD'.split('').map((k,i)=>`<div class="tf"><p><b>${'abcd'[i]})</b> ${fmtCode(q.opts[k])}</p><div><button class="${ans[cur][k]===true?'sel':''}" onclick="ans[cur]['${k}']=true;render()">Đúng</button><button class="${ans[cur][k]===false?'sel':''}" onclick="ans[cur]['${k}']=false;render()">Sai</button></div></div>`).join('');
  $('#qbox').innerHTML=h;
 }
 function tbl(t){try{if(Array.isArray(t))return '<table>'+t.map(r=>'<tr>'+(Array.isArray(r)?r:[r]).map(c=>`<td>${esc(c)}</td>`).join('')+'</tr>').join('')+'</table>'}catch(e){}return `<p>${esc(t)}</p>`}
@@ -6951,9 +6952,180 @@ function finish(auto){
  <div class="score">${g.score.toFixed(2)} / 10</div>
  <p style="text-align:center">Trắc nghiệm đúng ${g.mcqOk}/${g.mcqN} · Ý Đúng/Sai đúng ${g.tfOk}/${g.tfN} · Thời gian ${Math.floor(secs/60)} phút ${secs%60} giây</p>
  <p id="sendst" style="text-align:center">Đang gửi kết quả về giáo viên…</p>
- ${g.wrong.length?'<h3>Câu cần xem lại</h3>'+g.wrong.map(w=>`<div class="wrong"><b>Bài ${w.q.bai} · Câu ${w.i+1}.</b> ${esc(w.q.stem)}<br>${w.detail}</div>`).join(''):'<p class="ok" style="text-align:center">Em làm đúng tất cả. Tốt lắm!</p>'}
+ ${g.wrong.length?'<h3>Câu cần xem lại</h3>'+g.wrong.map(w=>`<div class="wrong"><b>Bài ${w.q.bai} · Câu ${w.i+1}.</b> ${fmtCode(w.q.stem)}<br>${w.detail}</div>`).join(''):'<p class="ok" style="text-align:center">Em làm đúng tất cả. Tốt lắm!</p>'}
  <button class="act" onclick="location.reload()">Làm lượt mới</button>`;
  sendResult(g,secs).then(()=>{$('#sendst').innerHTML=sent?'<span class="ok">Đã gửi kết quả về giáo viên.</span>':'<span class="bad">Chưa gửi được kết quả, em báo giáo viên và giữ nguyên màn hình này.</span>'});
  window.scrollTo({top:0});
 }
+      const CSS_PROPS = "color|background|background-color|font-family|font-size|font-style|font-weight|text-align|text-decoration|text-indent|line-height|margin|margin-top|margin-bottom|margin-left|margin-right|padding|padding-top|padding-bottom|padding-left|padding-right|border|border-radius|width|height|max-width|display|list-style|list-style-type|vertical-align|letter-spacing";
+      function prettyHtml(code) {
+        const toks = code.split(/(<[^>]*>)/g).filter((t) => t !== "");
+        const voidTags = { br: 1, hr: 1, img: 1, input: 1, link: 1, meta: 1, source: 1 };
+        const lines = [];
+        let depth = 0;
+        for (let i = 0; i < toks.length; i++) {
+          const t = toks[i];
+          const m = t.match(/^<\s*(\/?)\s*([a-zA-Z][\w-]*)/);
+          if (!m) {
+            const txt = t.trim();
+            if (txt) lines.push("  ".repeat(depth) + txt);
+            continue;
+          }
+          const closing = m[1] === "/";
+          const name = m[2].toLowerCase();
+          if (closing) depth = Math.max(0, depth - 1);
+          /* Keep <p>short text</p> style elements on one line. */
+          if (!closing && !voidTags[name] && i + 2 < toks.length &&
+              !/^</.test(toks[i + 1]) && toks[i + 1].trim().length <= 48 &&
+              new RegExp("^<\\s*/\\s*" + name + "\\s*>$").test(toks[i + 2]) &&
+              (t + toks[i + 1] + toks[i + 2]).length <= 76) {
+            lines.push("  ".repeat(depth) + t + toks[i + 1].trim() + toks[i + 2]);
+            i += 2;
+            continue;
+          }
+          lines.push("  ".repeat(depth) + t);
+          if (!closing && !voidTags[name] && !/\/>$/.test(t) && !/^<!/.test(t)) depth++;
+        }
+        return lines.join("\n");
+      }
+      function prettyCss(code) {
+        const rules = code.match(/[^ {}][^{}]*\{[^{}]*\}/g);
+        if (rules && rules.length > 1)
+          return rules.map((r) => prettyCss(r.trim())).join("\n");
+        const brace = code.indexOf("{");
+        if (brace === -1) {
+          return code.split(";").map((d) => d.trim()).filter(Boolean)
+            .map((d) => d + ";").join("\n");
+        }
+        const sel = code.slice(0, brace).trim();
+        const body = code.slice(brace + 1, code.lastIndexOf("}"));
+        const decls = body.split(";").map((d) => d.trim()).filter(Boolean);
+        if (decls.length <= 1 && code.length <= 52) return code.trim();
+        return (sel ? sel + " {\n" : "{\n") +
+          decls.map((d) => "  " + d + ";").join("\n") + "\n}";
+      }
+      function prettySql(code) {
+        return code.trim()
+          .replace(/\s+(FROM|WHERE|JOIN|LEFT JOIN|RIGHT JOIN|INNER JOIN|GROUP BY|ORDER BY|HAVING|VALUES|SET)\b/gi, "\n$1")
+          .replace(/,\s*/g, ",\n  ");
+      }
+      function codeHtml(code, kind) {
+        const tags = (code.match(/<[^>]*>/g) || []).length;
+        const decls = (code.match(/;/g) || []).length;
+        const block = kind === "sql" ? code.length > 52
+          : kind === "css" ? (decls >= 2 || code.length > 52)
+          : tags >= 3;
+        if (!block) return '<code class="tk">' + esc(code.trim()) + "</code>";
+        const pretty = kind === "css" ? prettyCss(code)
+          : kind === "sql" ? prettySql(code) : prettyHtml(code);
+        return '<span class="code-block" role="code">' + esc(pretty) + "</span>";
+      }
+      function fmtCode(s) {
+        const text = String(s == null ? "" : s);
+        const spans = [];
+        const push = (start, end, kind) => {
+          if (end <= start) return;
+          if (spans.some((sp) => start < sp.end && end > sp.start)) return;
+          spans.push({ start, end, kind });
+        };
+        let m;
+        /* HTML code units first, so attributes/CSS inside an element are
+           not fragmented. A unit is a whole element (matching open/close),
+           a void tag, or a lone tag mention. Adjacent units separated only
+           by whitespace merge into ONE code run; prose between units keeps
+           them apart. This keeps a continuous multi-tag snippet together
+           as a single block instead of scattering chips through the text. */
+        const tagRe = /<[^>]*>/g;
+        const toks = [];
+        while ((m = tagRe.exec(text))) {
+          const tm = m[0].match(/^<\s*(\/?)\s*([a-zA-Z][\w-]*)/);
+          toks.push({ start: m.index, end: m.index + m[0].length,
+            closing: !!(tm && tm[1] === "/"),
+            name: tm ? tm[2].toLowerCase() : "",
+            raw: m[0] });
+        }
+        const voidTags = { br: 1, hr: 1, img: 1, input: 1, link: 1, meta: 1, source: 1 };
+        const units = [];
+        const used = new Array(toks.length).fill(false);
+        for (let i = 0; i < toks.length; i++) {
+          const t = toks[i];
+          if (t.closing || voidTags[t.name] || /\/>$/.test(t.raw) || !t.name) continue;
+          let depth = 1, j = i + 1;
+          while (j < toks.length && depth > 0) {
+            if (toks[j].name === t.name) depth += toks[j].closing ? -1 : 1;
+            if (depth > 0) j++;
+          }
+          if (depth !== 0) continue;
+          const inner = text.slice(t.end, toks[j].start);
+          /* "cặp thẻ <a> và </a>" is a mention, not an element. */
+          if (/^\s*(và|,|hoặc)\s*$/.test(inner)) continue;
+          units.push({ start: t.start, end: toks[j].end });
+          for (let k = i; k <= j; k++) used[k] = true;
+          i = j;
+        }
+        toks.forEach((t, i) => { if (!used[i]) units.push({ start: t.start, end: t.end }); });
+        units.sort((a, b) => a.start - b.start);
+        let run = null;
+        units.forEach((u) => {
+          if (run && /^\s*$/.test(text.slice(run.end, u.start))) run.end = u.end;
+          else { if (run) push(run.start, run.end, "html"); run = { start: u.start, end: u.end }; }
+        });
+        if (run) push(run.start, run.end, "html");
+        /* CSS rules: selector { declarations } and bare { declarations } */
+        const cssRule = new RegExp("(?:^|(?<=[\\s:;,.(\"']))((?:[.#]?[\\w-]+(?:\\s*[>+~]\\s*[.#]?[\\w-]+|\\s+[.#]?[\\w-]+|,\\s*[.#]?[\\w-]+)*\\s*)?\\{[^{}]*\\})", "g");
+        while ((m = cssRule.exec(text))) {
+          if (m[1].includes(":") || m[1].trim().startsWith("{") === false)
+            push(m.index + m[0].length - m[1].length, m.index + m[0].length, "css");
+        }
+        /* style="..." and other attribute fragments */
+        const attr = /\b(?:style|href|src|alt|id|class|name|type|value|target|rel|width|height|poster|colspan|rowspan|required|checked|selected|disabled|readonly|placeholder|for|method|action|enctype|accept|pattern|maxlength|minlength|min|max|step|rows|cols|multiple|controls|autoplay|loop|muted|open)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s,.;:)]+))?/g;
+        while ((m = attr.exec(text))) push(m.index, m.index + m[0].length, "css");
+        /* CSS declaration sequences: color: red; font-size: 18px; */
+        const decl = new RegExp("\\b(?:" + CSS_PROPS + ")\\s*:\\s*[^;{}<>]+;(?:\\s*(?:" + CSS_PROPS + ")\\s*:\\s*[^;{}<>]+;)*", "g");
+        while ((m = decl.exec(text))) push(m.index, m.index + m[0].length, "css");
+        /* SQL statements */
+        const sql = /\b(?:SELECT\b[^.;<>]*\bFROM\b[^.;<>]*|INSERT\s+INTO\b[^.;<>]*|UPDATE\b[^.;<>]*\bSET\b[^.;<>]*|DELETE\s+FROM\b[^.;<>]*|CREATE\s+TABLE\b[^.;<>]*)/gi;
+        while ((m = sql.exec(text))) push(m.index, m.index + m[0].length, "sql");
+        /* Bare CSS selectors: .hop p, #id, h2 ~ p, div > p */
+        const sel = /(?<![\w-])(?:[.#][\w-]+(?:\s*[>+~]\s*[.#]?[\w-]+|\s+[.#]?[\w-]+)?|[\w-]+\s*[>+~]\s*[.#]?[\w-]+)(?=[\s,.;:)!?]|$)/g;
+        while ((m = sel.exec(text))) {
+          if (/\.(?:html|css|png|jpg|jpeg|gif|mp3|mp4|txt|js)$/.test(m[0])) continue;
+          push(m.index, m.index + m[0].length, "css");
+        }
+        /* Merge same-kind spans separated only by whitespace (e.g. two
+           consecutive CSS rules) into one block. */
+        spans.sort((a, b) => a.start - b.start);
+        const merged = [];
+        spans.forEach((sp) => {
+          const last = merged[merged.length - 1];
+          if (last && last.kind === sp.kind && /^\s+$/.test(text.slice(last.end, sp.start)))
+            last.end = sp.end;
+          else merged.push({ start: sp.start, end: sp.end, kind: sp.kind });
+        });
+        /* Every code segment goes on its own line as a block, even a
+           single short tag/attribute mention: prose lead-in ends with a
+           colon, then the code block, then following prose on a new line. */
+        if (!merged.length)
+          return esc(text).replace(/\n/g, "<br>");
+        const parts = [];
+        let pos = 0;
+        merged.forEach((sp) => {
+          const prose = text.slice(pos, sp.start).trim();
+          if (prose && !/^[,.;:!?]+$/.test(prose)) {
+            let lead = prose.replace(/\s+/g, " ").replace(/^[,.;:]\s*/, "");
+            if (!/[.:?!]$/.test(lead)) lead = lead.replace(/[,;]$/, "") + ":";
+            parts.push(esc(lead).replace(/\n/g, "<br>"));
+          }
+          const t = text.slice(sp.start, sp.end).trim();
+          const pretty = sp.kind === "css"
+              ? (/[{}]/.test(t) || (/:/.test(t) && /;/.test(t)) ? prettyCss(t) : t)
+            : sp.kind === "sql" ? prettySql(t) : prettyHtml(t);
+          parts.push('<span class="code-block" role="code">' + esc(pretty) + "</span>");
+          pos = sp.end;
+        });
+        const tail = text.slice(pos).trim();
+        if (tail && !/^[,.;:!?]+$/.test(tail)) parts.push(esc(tail.replace(/\s+/g, " ").replace(/^[,.;:]\s*/, "")).replace(/\n/g, "<br>"));
+        return parts.join("");
+      }
+
 </script></body></html>
